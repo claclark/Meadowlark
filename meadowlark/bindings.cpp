@@ -1,4 +1,4 @@
-#include "src/warren.h"
+#include "meadowlark/meadow.h"
 #include <pybind11/pybind11.h>
 
 namespace {
@@ -63,39 +63,44 @@ PYBIND11_MODULE(_meadowlark, m) {
           "__iter__",
           [](cottontail::Hopper &self) { return HopperIter(&self); },
           pybind11::keep_alive<0, 1>());
-  pybind11::class_<cottontail::Warren, std::shared_ptr<cottontail::Warren>>(
-      m, "Meadow")
+  using cottontail::meadowlark::Meadow;
+  pybind11::class_<Meadow, std::shared_ptr<Meadow>>(m, "Meadow")
       .def_static("open",
-                  [](const std::string &burrow) {
+                  [](const std::string &path) {
                     std::string error;
-                    auto warren = cottontail::Warren::make(burrow, &error);
+                    auto warren = cottontail::Warren::make(path, &error);
                     if (!warren)
                       throw std::runtime_error(error);
-                    return warren;
-                  })
-      .def("start", &cottontail::Warren::start)
-      .def("end", &cottontail::Warren::end)
+                    auto meadow = Meadow::make(warren, &error);
+                    if (!meadow)
+                      throw std::runtime_error(error);
+                    return meadow;
+                  },
+                  pybind11::arg("path") = ".")
+      .def("start", [](Meadow &self) { self.warren()->start(); })
+      .def("end", [](Meadow &self) { self.warren()->end(); })
       .def("__enter__",
-           [](std::shared_ptr<cottontail::Warren> self) {
-             self->start();
+           [](std::shared_ptr<Meadow> self) {
+             self->warren()->start();
              return self;
            })
       .def("__exit__",
-           [](std::shared_ptr<cottontail::Warren> self, pybind11::handle,
-              pybind11::handle, pybind11::handle) { self->end(); })
+           [](Meadow &self, pybind11::handle, pybind11::handle,
+              pybind11::handle) { self.warren()->end(); })
       .def(
           "hopper",
-          [](std::shared_ptr<cottontail::Warren> self, const std::string &gcl) {
+          [](Meadow &self, const std::string &gcl) {
             std::string error;
             std::unique_ptr<cottontail::Hopper> hopper =
-                self->hopper_from_gcl(gcl, &error);
+                self.warren()->hopper_from_gcl(gcl, &error);
             if (!hopper)
               throw std::runtime_error(error);
             return hopper;
           })
       .def(
           "translate",
-          [](std::shared_ptr<cottontail::Warren> self, cottontail::addr p,
-             cottontail::addr q) { return self->txt()->translate(p, q); },
+          [](Meadow &self, cottontail::addr p, cottontail::addr q) {
+            return self.warren()->txt()->translate(p, q);
+          },
           pybind11::arg("p"), pybind11::arg("q"));
 }

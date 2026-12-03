@@ -5,3 +5,4 @@
 2026-05-10T20:17:00Z Added a simple local Makefile for dependency install, sibling Cottontail build, Meadowlark extension rebuild, and smoke checks; updated README.md and ai/notes.md to point at the make targets.
 2026-05-10T20:21:00Z Made the Makefile's default target rebuild the Meadowlark pybind11 extension and updated README.md and ai/notes.md accordingly.
 2026-05-10T20:25:00Z Prepared shutdown notes: confirmed README.md, Makefile, and ai/notes.md document the local build/rebuild workflow and the future-agent shutdown convention.
+2026-12-02T23:21:45Z Bound Python Meadow to the native Meadow and kept one Warren snapshot per browse.py query. Rebuilt the Python 3.9 extension with the Bazel monitor dependencies and verified the browser imports it.

@@ -11,16 +11,16 @@ def main():
         description="Interactive Meadowlark query shell"
     )
     parser.add_argument(
-        "-b", "--burrow",
-        default=None,
-        help="Path to the burrow"
+        "-b", "--meadow", "--burrow",
+        default=".",
+        help="Path to a meadow (default: %(default)s)"
     )
     args = parser.parse_args()
 
     try:
-        meadow = Meadow.open(args.burrow)
+        meadow = Meadow.open(args.meadow)
     except RuntimeError as e:
-        print(f"Error opening burrow: {e}")
+        print(f"Error opening meadow: {e}")
         return
 
     WINDOW = 128

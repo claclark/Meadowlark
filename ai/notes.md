@@ -14,6 +14,8 @@
   `meadowlark/__init__.py` re-exports it.
 - Current exposed surface is centered on:
   `Hopper`, `Meadow.open`, `start`, `end`, `hopper`, and `translate`.
+  Python `Meadow` holds the native Meadow. In `browse.py`, each query runs
+  inside `with meadow:`, which starts and ends a snapshot on its Warren.
 - Build system:
   `pyproject.toml` uses `scikit-build-core`;
   `CMakeLists.txt` links against the sibling `../Cottontail` checkout and its
