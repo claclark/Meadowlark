@@ -6,3 +6,7 @@
 2026-05-10T20:21:00Z Made the Makefile's default target rebuild the Meadowlark pybind11 extension and updated README.md and ai/notes.md accordingly.
 2026-05-10T20:25:00Z Prepared shutdown notes: confirmed README.md, Makefile, and ai/notes.md document the local build/rebuild workflow and the future-agent shutdown convention.
 2026-12-02T23:21:45Z Bound Python Meadow to the native Meadow and kept one Warren snapshot per browse.py query. Rebuilt the Python 3.9 extension with the Bazel monitor dependencies and verified the browser imports it.
+2026-12-03T17:53:37Z Exposed the native stop stem bm25 pipeline as Meadow.bm25 with optional b, k1, and statistics tag. Built and imported the binding in the meadow environment.
+2026-12-03T17:58:21Z Moved the GCL browser and phrase query into examples/ and added a BM25 query example using the default TF-IDF metadata.
+2026-12-03T20:19:37Z Updated the repository README with a Python snapshot example and documented the three command-line scripts in examples/README.md.
+2026-12-03T20:23:15Z Documented how to build from sibling checkouts and create a three-row sample meadow for the Python examples.

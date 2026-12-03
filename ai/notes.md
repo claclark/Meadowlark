@@ -14,8 +14,11 @@
   `meadowlark/__init__.py` re-exports it.
 - Current exposed surface is centered on:
   `Hopper`, `Meadow.open`, `start`, `end`, `hopper`, and `translate`.
-  Python `Meadow` holds the native Meadow. In `browse.py`, each query runs
+  Python `Meadow` holds the native Meadow. In `examples/browse.py`, each query runs
   inside `with meadow:`, which starts and ends a snapshot on its Warren.
+- `Meadow.bm25(query, b=None, k1=None, tag=None)` uses the native
+  `stop stem bm25` pipeline. Each ranked hit exposes `p`, `q`, `container_p`,
+  `container_q`, and `score`. Omitting the tag selects untagged TF-IDF statistics.
 - Build system:
   `pyproject.toml` uses `scikit-build-core`;
   `CMakeLists.txt` links against the sibling `../Cottontail` checkout and its
@@ -38,9 +41,8 @@
 - Local smoke checks:
   `python -c "import meadowlark as lark; print(lark.maxfinity)"` and
   `ldd meadowlark/_meadowlark*.so`.
-- Local helper scripts:
-  `test.py` is a small smoke test and `browse.py` is an interactive query
-  shell.
+- In `examples/`, `browse.py` is the interactive GCL shell, `tobe.py` runs a
+  phrase query, and `bm25.py` ranks a command-line query using the default TF-IDF annotations.
 - Relevant Cottontail layer for next wrapper work:
   `../Cottontail/meadowlark/` and `../Cottontail/apps/meadowlark.cc`.
 - Cross-repo work is expected over time because Meadowlark is a specific

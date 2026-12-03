@@ -1,49 +1,66 @@
 # Meadowlark
 
-**Meadowlark** is a Python wrapper for [Cottontail](https://github.com/claclark/Cottontail), a flexible and efficient indexing library written in C++. Meadowlark exposes a minimal interface to Cottontail using `pybind11`, with additional conventions for handling annotations in Python.
+Meadowlark gives Python programs a way to search a directory of indexed files
+and discover what those files contain. This repository provides the Python
+package. The indexing engine, the native Meadow implementation, and the
+command-line tools that create and enrich meadows live in
+[Cottontail](https://github.com/claclark/Cottontail).
 
-Or that's the idea. Not much to see yet.
+## Explore an existing meadow
 
-## Local Development
+If you arrive in a directory containing `.meadow/`, open the current directory.
+The same Python code works when the meadow is served by a local Meadowlark
+server. To open a meadow elsewhere, pass its path to `Meadow.open(path)`.
 
-This repo currently assumes a sibling checkout of Cottontail at
-`../Cottontail`.
+```python
+from meadowlark import Meadow
 
-Known-good local setup:
+with Meadow.open() as meadow:
+    for p, q, _ in meadow.hopper("/"):
+        print(meadow.translate(p, q))
+```
 
-```bash
+`/` lists indexed filenames. A *hopper* iterates the matches of a query,
+returning the inclusive start and end token addresses and an annotation value.
+`translate(p, q)` retrieves the text at those addresses. The `with` block keeps
+both operations in the same snapshot.
+
+Try `@` next to read the metadata. For example, a TSV metadata record tells
+you which features identify its columns. A `tf-idf` forager record tells you
+which content was annotated for ranking. The [examples](examples/README.md)
+show how to explore those records interactively, look up a phrase, and run BM25.
+They also show how to create a small meadow from scratch.
+
+## Build from source on Linux
+
+The Python extension links to the Bazel build in a sibling Cottontail checkout.
+Start in the root of this Python repository. If you already have both checkouts
+side by side, skip the clone. Use a Cottontail revision that includes
+`meadowlark/meadow.h`. Cottontail's installation instructions cover the compiler,
+zlib headers, and installing Bazel via Bazelisk.
+[Cottontail installation](https://github.com/claclark/Cottontail#installation)
+
+```sh
+git clone https://github.com/claclark/Cottontail.git ../Cottontail
+```
+
+Use a Python environment with development headers. The local build has been
+exercised with CPython 3.9. To create an environment with Conda:
+
+```sh
+conda create -n meadow python=3.9 pip
 conda activate meadow
 ```
 
-Install the Python build tools if needed:
+Build the native library and tools, then install the Python package into the
+active environment in editable mode:
 
-```bash
-make deps
-```
-
-Build Cottontail first:
-
-```bash
+```sh
 make cottontail
-```
-
-Then rebuild the extension in place from this repo:
-
-```bash
+make deps
 make
-```
-
-The extension links against:
-
-```text
-../Cottontail/bazel-bin/src/libcottontail.so
-```
-
-Quick checks:
-
-```bash
 make checking
 ```
 
-If the editable install fails while writing package metadata, the extension may
-still have rebuilt successfully in `meadowlark/`.
+`make checking` imports the extension and shows which shared libraries it
+loads. Keep the sibling checkout in place while using this development build.

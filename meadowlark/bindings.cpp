@@ -1,5 +1,11 @@
 #include "meadowlark/meadow.h"
+#include <iomanip>
+#include <limits>
+#include <locale>
+#include <optional>
+#include <sstream>
 #include <pybind11/pybind11.h>
+#include <pybind11/stl.h>
 
 namespace {
 struct HopperIter {
@@ -64,6 +70,13 @@ PYBIND11_MODULE(_meadowlark, m) {
           [](cottontail::Hopper &self) { return HopperIter(&self); },
           pybind11::keep_alive<0, 1>());
   using cottontail::meadowlark::Meadow;
+  using cottontail::RankingResult;
+  pybind11::class_<RankingResult>(m, "RankingResult")
+      .def_property_readonly("p", &RankingResult::p)
+      .def_property_readonly("q", &RankingResult::q)
+      .def_property_readonly("container_p", &RankingResult::container_p)
+      .def_property_readonly("container_q", &RankingResult::container_q)
+      .def_property_readonly("score", &RankingResult::score);
   pybind11::class_<Meadow, std::shared_ptr<Meadow>>(m, "Meadow")
       .def_static("open",
                   [](const std::string &path) {
@@ -79,6 +92,28 @@ PYBIND11_MODULE(_meadowlark, m) {
                   pybind11::arg("path") = ".")
       .def("start", [](Meadow &self) { self.warren()->start(); })
       .def("end", [](Meadow &self) { self.warren()->end(); })
+      .def(
+          "bm25",
+          [](Meadow &self, const std::string &query, std::optional<double> b,
+             std::optional<double> k1, const std::optional<std::string> &tag) {
+            std::ostringstream pipeline;
+            pipeline.imbue(std::locale::classic());
+            pipeline << std::setprecision(std::numeric_limits<double>::max_digits10);
+            if (b)
+              pipeline << "bm25:b=" << *b << ' ';
+            if (k1)
+              pipeline << "bm25:k1=" << *k1 << ' ';
+            pipeline << "stop stem bm25";
+            std::string error;
+            auto hits = self.rank(query, tag.value_or(""), pipeline.str(), &error);
+            if (!error.empty())
+              throw std::runtime_error(error);
+            return hits;
+          },
+          pybind11::arg("query"), pybind11::arg("b") = pybind11::none(),
+          pybind11::arg("k1") = pybind11::none(),
+          pybind11::arg("tag") = pybind11::none(),
+          "Rank a query using the stop stem bm25 pipeline. Omitted parameters use the native defaults.")
       .def("__enter__",
            [](std::shared_ptr<Meadow> self) {
              self->warren()->start();
