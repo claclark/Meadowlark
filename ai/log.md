@@ -13,3 +13,4 @@
 2026-12-07T03:19:35Z Bound Meadow.ssr with optional depth and container, and added examples/ssr.py. Built the CPython 3.9 extension and syntax-checked the example.
 2026-12-07T03:26:12Z Updated the SSR example to show up to 64 tokens around each cover within its container.
 2026-12-07T03:35:55Z Added Meadow.manage(directory) to set up monitoring and return an open Meadow. Rebuilt the CPython 3.9 extension.
+2026-12-07T07:12:04Z Exposed native local and server-side foraging as Meadow.forage, documented file selection and stored parameters, and verified the CPython 3.9 extension builds and imports.

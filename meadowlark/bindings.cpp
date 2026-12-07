@@ -103,6 +103,30 @@ PYBIND11_MODULE(_meadowlark, m) {
       .def("start", [](Meadow &self) { self.warren()->start(); })
       .def("end", [](Meadow &self) { self.warren()->end(); })
       .def(
+          "forage",
+          [](Meadow &self, const std::vector<std::string> &filenames,
+             const std::string &query, const std::string &name,
+             const std::optional<std::string> &tag,
+             const std::optional<std::map<std::string, std::string>> &parameters,
+             size_t threads) {
+            std::string error;
+            const auto native_tag = tag.value_or("");
+            bool ok = parameters
+                          ? self.forage(filenames, query, name, native_tag,
+                                        *parameters, &error, threads)
+                          : self.forage(filenames, query, name, native_tag,
+                                        &error, threads);
+            if (!ok)
+              throw std::runtime_error(error);
+          },
+          pybind11::arg("filenames"), pybind11::arg("query"),
+          pybind11::arg("name"), pybind11::arg("tag") = pybind11::none(),
+          pybind11::arg("parameters") = pybind11::none(),
+          pybind11::arg("threads") = 0,
+          "Annotate query matches in selected files. An empty list selects all "
+          "eligible files. Supply a parameter dict to define or check the "
+          "forager; omit it to reuse its stored definition.")
+      .def(
           "bm25",
           [](Meadow &self, const std::string &query, std::optional<double> b,
              std::optional<double> k1, const std::optional<std::string> &tag) {

@@ -22,6 +22,9 @@
 - `Meadow.bm25(query, b=None, k1=None, tag=None)` uses the native
   `stop stem bm25` pipeline. Each ranked hit exposes `p`, `q`, `container_p`,
   `container_q`, and `score`. Omitting the tag selects untagged TF-IDF statistics.
+- `Meadow.forage(filenames, query, name, tag=None, parameters=None, threads=0)`
+  dispatches through native Meadow for both local and server-backed meadows.
+  A dict defines or checks parameters; `None` reuses a stored definition.
 - `Meadow.ssr(query, depth=10, container=None)` ranks a GCL query and returns
   the same hit type. Omitting the container selects the native default (`:`).
   `examples/ssr.py` shows a 64-token window around the shortest match, bounded

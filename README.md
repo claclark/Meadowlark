@@ -52,6 +52,28 @@ show how to explore those records interactively, look up a phrase, and run BM25
 or shortest-substring ranking (SSR).
 They also show how to create a small meadow from scratch.
 
+## Forage a file for BM25
+
+For an indexed TSV with passage IDs in column 0 and text in column 1, pass
+the filename as it appears in the meadow:
+
+```python
+from meadowlark import Meadow
+
+meadow = Meadow.open(".")
+meadow.forage(
+    ["./collection.tsv"], query=":1:", name="tf-idf",
+    parameters={"container": ":", "id": ":0:", "stemmer": "porter"},
+)
+with meadow:
+    hits = meadow.bm25("purple sparklers")
+```
+
+The call waits for the forage to finish. A server-backed meadow runs it on
+the server. Omit `parameters` to reuse an existing definition for the same
+name and tag. An explicit dictionary, including `{}`, defines or checks the
+parameters. An empty filename list selects all eligible indexed files.
+
 ## Build from source on Linux
 
 The Python extension links to the Bazel build in a sibling Cottontail checkout.
