@@ -6,6 +6,26 @@ package. The indexing engine, the native Meadow implementation, and the
 command-line tools that create and enrich meadows live in
 [Cottontail](https://github.com/claclark/Cottontail).
 
+## Start managing a directory
+
+Make the native `meadowlark` executable available on `PATH`. For a local
+build, run this from the root of this Python repository:
+
+```sh
+export PATH="$(cd ../Cottontail/bazel-bin/apps && pwd):$PATH"
+```
+
+```python
+from meadowlark import Meadow
+
+meadow = Meadow.manage("workspace")
+```
+
+This creates the directory if needed, creates `workspace/.meadow`, and starts
+monitoring the workspace. The returned handle is ready to use with
+`with meadow:`. If the directory already contains `.meadow`, use
+`Meadow.open("workspace")` to connect to it.
+
 ## Explore an existing meadow
 
 If you arrive in a directory containing `.meadow/`, open the current directory.
@@ -28,7 +48,8 @@ both operations in the same snapshot.
 Try `@` next to read the metadata. For example, a TSV metadata record tells
 you which features identify its columns. A `tf-idf` forager record tells you
 which content was annotated for ranking. The [examples](examples/README.md)
-show how to explore those records interactively, look up a phrase, and run BM25.
+show how to explore those records interactively, look up a phrase, and run BM25
+or shortest-substring ranking (SSR).
 They also show how to create a small meadow from scratch.
 
 ## Build from source on Linux
@@ -36,7 +57,7 @@ They also show how to create a small meadow from scratch.
 The Python extension links to the Bazel build in a sibling Cottontail checkout.
 Start in the root of this Python repository. If you already have both checkouts
 side by side, skip the clone. Use a Cottontail revision that includes
-`meadowlark/meadow.h`. Cottontail's installation instructions cover the compiler,
+`Meadow::ssr` in `meadowlark/meadow.h`. Cottontail's installation instructions cover the compiler,
 zlib headers, and installing Bazel via Bazelisk.
 [Cottontail installation](https://github.com/claclark/Cottontail#installation)
 

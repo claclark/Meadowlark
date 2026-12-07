@@ -10,3 +10,6 @@
 2026-12-03T17:58:21Z Moved the GCL browser and phrase query into examples/ and added a BM25 query example using the default TF-IDF metadata.
 2026-12-03T20:19:37Z Updated the repository README with a Python snapshot example and documented the three command-line scripts in examples/README.md.
 2026-12-03T20:23:15Z Documented how to build from sibling checkouts and create a three-row sample meadow for the Python examples.
+2026-12-07T03:19:35Z Bound Meadow.ssr with optional depth and container, and added examples/ssr.py. Built the CPython 3.9 extension and syntax-checked the example.
+2026-12-07T03:26:12Z Updated the SSR example to show up to 64 tokens around each cover within its container.
+2026-12-07T03:35:55Z Added Meadow.manage(directory) to set up monitoring and return an open Meadow. Rebuilt the CPython 3.9 extension.

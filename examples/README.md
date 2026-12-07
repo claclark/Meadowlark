@@ -41,3 +41,14 @@ The phrase example prints the matching passage from the first row. The BM25
 example takes the remaining words as one query and prints up to ten scored
 excerpts. In this sample, the eclipse row is the hit. For a larger worked
 example, see [Cottontail’s MS MARCO demo](https://github.com/claclark/Cottontail/blob/main/msm-demo.md).
+
+For shortest-substring ranking, pass a GCL query. In this sample the default
+container (`:`) ranks whole rows. Use `--container :1:` to rank the text
+fields instead. Each result prints the cover’s token addresses and up to 64
+tokens of surrounding text from the same container. Covers longer than 64
+tokens show their first 64.
+
+```sh
+python examples/ssr.py --meadow "$meadow" eclipse
+python examples/ssr.py --meadow "$meadow" --container :1: --depth 3 '"lunar eclipse"'
+```

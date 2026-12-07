@@ -1,4 +1,5 @@
 #include "meadowlark/meadow.h"
+#include "meadowlark/server.h"
 #include <iomanip>
 #include <limits>
 #include <locale>
@@ -8,6 +9,17 @@
 #include <pybind11/stl.h>
 
 namespace {
+std::shared_ptr<cottontail::meadowlark::Meadow> open_meadow(const std::string &path) {
+  std::string error;
+  auto warren = cottontail::Warren::make(path, &error);
+  if (!warren)
+    throw std::runtime_error(error);
+  auto meadow = cottontail::meadowlark::Meadow::make(warren, &error);
+  if (!meadow)
+    throw std::runtime_error(error);
+  return meadow;
+}
+
 struct HopperIter {
   cottontail::Hopper *hopper;
   cottontail::addr k = cottontail::minfinity + 1;
@@ -78,18 +90,16 @@ PYBIND11_MODULE(_meadowlark, m) {
       .def_property_readonly("container_q", &RankingResult::container_q)
       .def_property_readonly("score", &RankingResult::score);
   pybind11::class_<Meadow, std::shared_ptr<Meadow>>(m, "Meadow")
-      .def_static("open",
-                  [](const std::string &path) {
+      .def_static("open", &open_meadow, pybind11::arg("path") = ".")
+      .def_static("manage",
+                  [](const std::string &directory) {
                     std::string error;
-                    auto warren = cottontail::Warren::make(path, &error);
-                    if (!warren)
+                    if (!cottontail::meadowlark::manage(directory, "", &error))
                       throw std::runtime_error(error);
-                    auto meadow = Meadow::make(warren, &error);
-                    if (!meadow)
-                      throw std::runtime_error(error);
-                    return meadow;
+                    return open_meadow(directory);
                   },
-                  pybind11::arg("path") = ".")
+                  pybind11::arg("directory"),
+                  "Create a managed workspace, start monitoring it, and return its Meadow.")
       .def("start", [](Meadow &self) { self.warren()->start(); })
       .def("end", [](Meadow &self) { self.warren()->end(); })
       .def(
@@ -114,6 +124,21 @@ PYBIND11_MODULE(_meadowlark, m) {
           pybind11::arg("k1") = pybind11::none(),
           pybind11::arg("tag") = pybind11::none(),
           "Rank a query using the stop stem bm25 pipeline. Omitted parameters use the native defaults.")
+      .def(
+          "ssr",
+          [](Meadow &self, const std::string &query, size_t depth,
+             const std::optional<std::string> &container) {
+            std::string error;
+            auto hits = container ? self.ssr(query, *container, depth, &error)
+                                  : self.ssr(query, depth, &error);
+            if (!error.empty())
+              throw std::runtime_error(error);
+            return hits;
+          },
+          pybind11::arg("query"), pybind11::arg("depth") = 10,
+          pybind11::arg("container") = pybind11::none(),
+          "Rank containers by shortest-substring matches of a GCL query. "
+          "The default container is the Meadowlark data object (:).")
       .def("__enter__",
            [](std::shared_ptr<Meadow> self) {
              self->warren()->start();

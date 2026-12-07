@@ -16,9 +16,16 @@
   `Hopper`, `Meadow.open`, `start`, `end`, `hopper`, and `translate`.
   Python `Meadow` holds the native Meadow. In `examples/browse.py`, each query runs
   inside `with meadow:`, which starts and ends a snapshot on its Warren.
+- `Meadow.manage(directory)` requires an explicit directory, creates its
+  managed meadow, and returns an open handle. Native setup finds the server
+  executable named `meadowlark` on `PATH`.
 - `Meadow.bm25(query, b=None, k1=None, tag=None)` uses the native
   `stop stem bm25` pipeline. Each ranked hit exposes `p`, `q`, `container_p`,
   `container_q`, and `score`. Omitting the tag selects untagged TF-IDF statistics.
+- `Meadow.ssr(query, depth=10, container=None)` ranks a GCL query and returns
+  the same hit type. Omitting the container selects the native default (`:`).
+  `examples/ssr.py` shows a 64-token window around the shortest match, bounded
+  by its ranked container.
 - Build system:
   `pyproject.toml` uses `scikit-build-core`;
   `CMakeLists.txt` links against the sibling `../Cottontail` checkout and its
